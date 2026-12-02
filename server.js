@@ -3,7 +3,7 @@ import express from "express";
 
 import config from "./src/helpers/config.js";
 import connectToDB from "./src/database/db.js";
-import router from "./src/routes.js";
+import router from "./src/routes/book.routes.js";
 
 const app = express();
 

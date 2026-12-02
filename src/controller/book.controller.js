@@ -1,29 +1,49 @@
-let books = [
-  {
-    id: 1,
-    title: "book 1",
-  },
+import Book from "../model/book.model.js";
 
-  {
-    id: 2,
-    title: "book 2",
-  },
+// let books = [
+//   {
+//     id: 1,
+//     title: "book 1",
+//   },
 
-  {
-    id: 3,
-    title: "book 3",
-  },
-];
+//   {
+//     id: 2,
+//     title: "book 2",
+//   },
+
+//   {
+//     id: 3,
+//     title: "book 3",
+//   },
+// ];
 
 const getBooks = async (req, res) => {
-  res.status(200).json({
-    message: "Books fetched successfully",
-    data: books,
-  });
+  // res.status(200).json({
+  //   message: "Books fetched successfully",
+  //   data: books,
+  // });
+
+  try {
+    const book = await Book.find();
+    if (books?.length > 0) {
+      res.status(200).json({
+        message: "Books fetch successfully",
+        data: books,
+      });
+    } else {
+      res.status(400).json({
+        message: "Books not found",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "Something went wrong, please try again",
+    });
+  }
 };
 
 const getBookById = async (req, res) => {
-  const book = books.find(item => item.id == req.params.id);
+  const book = books.find((item) => item.id == req.params.id);
 
   if (book) {
     res.status(200).json({
@@ -83,10 +103,4 @@ const deleteBook = async (req, res) => {
   }
 };
 
-export{
-    getBooks,
-    getBookById,
-    updateBook,
-    createBook,
-    deleteBook
-}
+export { getBooks, getBookById, updateBook, createBook, deleteBook };
