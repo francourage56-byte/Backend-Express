@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 
+import requestLogger from "./src/middleware/requestLogger.js";
+
 import config from "./src/helpers/config.js";
 import connectToDB from "./src/database/db.js";
 import router from "./src/routes/book.routes.js";
@@ -8,10 +10,13 @@ import router from "./src/routes/book.routes.js";
 const app = express();
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use(requestLogger);
 
 app.use("/api/books", router);
 
-const PORT = config.POST || 8000;
+const PORT = config.PORT || 8000;
 
 const start = async () => {
   try {
