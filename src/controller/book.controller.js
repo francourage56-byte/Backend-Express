@@ -1,33 +1,12 @@
 import Book from "../models/book.model.js";
+import cloudinary from "cloudinary";
 
 import uploadToCloudinary from "../helpers/cloudinary.helper.js";
 import fs from "fs";
 
-// let books = [
-//   {
-//     id: 1,
-//     title: "book 1",
-//   },
-
-//   {
-//     id: 2,
-//     title: "book 2",
-//   },
-
-//   {
-//     id: 3,
-//     title: "book 3",
-//   },
-// ];
-
 const getBooks = async (req, res) => {
-  // res.status(200).json({
-  //   message: "Books fetched successfully",
-  //   data: books,
-  // });
-
   try {
-    const book = await Book.find();
+    const books = await Book.find();
     if (books?.length > 0) {
       res.status(200).json({
         message: "Books fetch successfully",
@@ -46,19 +25,6 @@ const getBooks = async (req, res) => {
 };
 
 const getBookById = async (req, res) => {
-  // const book = books.find((item) => item.id == req.params.id);
-
-  // if (book) {
-  //   res.status(200).json({
-  //     message: "Books fetched successfully",
-  //     data: book,
-  //   });
-  // } else {
-  //   req.status(404).json({
-  //     message: "Books not found",
-  //   });
-  // }
-
   try {
     const bookId = req.params.id;
     const book = await Book.findById(bookId);
@@ -81,23 +47,7 @@ const getBookById = async (req, res) => {
 };
 
 const createBook = async (req, res) => {
-  // const newBook = {
-  //   id: Math.floor(Math.random() * 1000),
-  //   title: req.body.title,
-  // };
-
-  // books.push(newBook);
-
-  // res.status(201).json({
-  //   message: "Book created successfully",
-  //   data: newBook,
-  // });
-
   try {
-    // const title = req.body.title;
-    // const author = req.body.author;
-    // const year = req.body.author;
-
     const { title, author, year } = req.body;
 
     let cover_page = { url: "", publicId: "" };
@@ -133,40 +83,54 @@ const createBook = async (req, res) => {
 };
 
 const updateBook = async (req, res) => {
-  // const findBook = books.find((item) => item.id === Number(req.params.id));
-  // if (findBook) {
-  //   findBook.title = req.body.title || findBook.title;
-  //   res.status(200).json({
-  //     message: "Book update successfully",
-  //     data: findBook,
-  //   });
-  // } else {
-  //   res.status(404).json({
-  //     message: "Book not found",
-  //   });
-  // }
-
   try {
     const bookId = req.params.id;
     const title = req.body.title;
     const year = req.body.year;
 
-    const book = await Book.findByIdAndUpdate(
-      bookId,
+    const book = await Book.findById(bookId);
 
+    if (!book) {
+      return res.status(404).json({
+        message: "Book not found",
+      });
+    }
+
+    let cover_page = { url: "", publicId: "" };
+
+    if (req.file) {
+      if (book.cover_page?.publicId) {
+        try {
+          await cloudinary.v2.uploader.destroy(book.cover_page.publicId);
+        } catch (error) {
+          console.error("Error deleting image from Cloudinary:", error);
+        }
+      }
+
+      const { url, publicId } = await uploadToCloudinary(req.file.path);
+
+      cover_page = { url, publicId };
+      fs.unlinkSync(req.file.path);
+    }
+
+    console.log("Updating book with ID:", cover_page);
+
+    const updatedBook = await Book.findByIdAndUpdate(
+      bookId,
       {
         title: title,
         year: year,
+        cover_page: cover_page,
       },
       { new: true },
     );
 
     res.status(200).json({
       message: "Book updated successfully",
-      data: book,
+      data: updatedBook,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Error updating book:", error);
     res.status(500).json({
       message: "Something went wrong, please try again",
     });
@@ -174,30 +138,31 @@ const updateBook = async (req, res) => {
 };
 
 const deleteBook = async (req, res) => {
-  // const findBook = books.find((item) => item.id === Number(req.params.id));
-
-  // if (findBook) {
-  //   const deleteBook = books.splice(findBook, 1);
-
-  //   res.status(204);
-  // } else {
-  //   (res.status(404),
-  //     json({
-  //       message: "Book not found",
-  //     }));
-  // }
-
   try {
     const bookId = req.params.id;
-    const book = await Book.findByIdAndDelete(bookId);
+    const book = await Book.findById(bookId);
 
     if (!book) {
       res.status(404).json({
         message: "Book not found",
       });
     } else {
-      return res.status(204);
+      if (book.cover_page?.publicId) {
+        try {
+          await cloudinary.v2.uploader.destroy(book.cover_page.publicId);
+        } catch (error) {
+          console.error("Error deleting file from cloudinary", error);
+        }
+      }
+      await Book.findByIdAndDelete(bookId);
+
+      
     }
+
+    res.status(204).json({
+      message: "Book deleted successfully",
+    });
+
   } catch (error) {
     res.status(500).json({
       message: "Something went wrong, please try again",
