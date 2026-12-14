@@ -5,7 +5,8 @@ import requestLogger from "./src/middleware/requestLogger.js";
 
 import config from "./src/helpers/config.js";
 import connectToDB from "./src/database/db.js";
-import router from "./src/routes/book.routes.js";
+import bookRouter from "./src/routes/book.routes.js";
+import userRouter from "./src/routes/book.routes.js";
 
 const app = express();
 
@@ -14,7 +15,8 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(requestLogger);
 
-app.use("/api/books", router);
+app.use("/api/books", bookRouter);
+app.use("/api/users", userRouter);
 
 const PORT = config.PORT || 8000;
 
