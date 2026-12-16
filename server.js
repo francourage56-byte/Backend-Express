@@ -6,7 +6,7 @@ import requestLogger from "./src/middleware/requestLogger.js";
 import config from "./src/helpers/config.js";
 import connectToDB from "./src/database/db.js";
 import bookRouter from "./src/routes/book.routes.js";
-import userRouter from "./src/routes/book.routes.js";
+import userRouter from "./src/routes/user.routes.js";
 
 const app = express();
 
