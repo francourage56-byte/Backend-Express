@@ -1,6 +1,10 @@
 import "dotenv/config";
 import express from "express";
 
+
+import cookkieParser from "cookie-parser";
+
+
 import requestLogger from "./src/middleware/requestLogger.js";
 
 import config from "./src/helpers/config.js";
@@ -12,6 +16,8 @@ const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(cookkieParser());
 
 app.use(requestLogger);
 
